@@ -140,12 +140,36 @@
     to { opacity: 1; transform: translateY(0); filter: blur(0); }
   }
 
+  .tap-link {
+    display: inline-block;
+    margin-top: 34px;
+    color: #000;
+    font-size: clamp(16px, 4.5vw, 22px);
+    letter-spacing: 4px;
+    text-decoration: none;
+    border-bottom: 2px solid #000;
+    padding-bottom: 2px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  body.broken .tap-link {
+    animation: rise 1.6s ease 7.6s forwards, pulse 1.6s ease-in-out 9.4s infinite;
+    pointer-events: auto;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .35; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .stick.idle .half-l, .stick.idle .half-r { animation: none; }
     body { transition: none; }
     body.jolt .stage { animation: none; }
     .stick.bend img, .stick.snap img, .stick.fall img { transition: none; }
     body.broken .message p { animation: none; opacity: 1; transform: none; filter: none; }
+    body.broken .tap-link { animation: none; opacity: 1; pointer-events: auto; }
   }
 </style>
 </head>
@@ -163,11 +187,21 @@
     <p>You locked the door.</p>
     <p>But not everything comes through the door.</p>
     <p id="goodnight">Good night.</p>
+    <a class="tap-link" id="taplink" href="#" target="_blank" rel="noopener">tap</a>
   </div>
 
   <script>
+    // ⬇️ Впиши сюда свой Telegram-юзернейм без @
+    const DEFAULT_TG = 'your_username';
+
     (function () {
-      const name = new URLSearchParams(location.search).get('name');
+      const params = new URLSearchParams(location.search);
+      const tg = (params.get('tg') || DEFAULT_TG).replace(/[^\w\d_]/g, '');
+      const link = document.getElementById('taplink');
+      if (tg) link.href = 'https://t.me/' + tg;
+      else link.style.display = 'none';
+
+      const name = params.get('name');
       if (name) {
         const clean = name.replace(/[<>]/g, '').trim().slice(0, 30);
         if (clean) document.getElementById('goodnight').textContent = 'Good night, ' + clean + '.';
